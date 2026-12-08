@@ -1,373 +1,142 @@
 # Django Forum
 
-Сучасна платформа для обговорень з системою модерації та рольовим контролем доступу.
+A discussion platform with content moderation and role-based access control, built with Django 6 and PostgreSQL.
 
 ![Django](https://img.shields.io/badge/Django-6.0-green.svg)
 ![Python](https://img.shields.io/badge/Python-3.13+-blue.svg)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Latest-blue.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-blue.svg)
 
-## 📋 Зміст
+## Contents
 
-- [Основні можливості](#-основні-можливості)
-- [Технологічний стек](#-технологічний-стек)
-- [Швидкий старт](#-швидкий-старт)
-- [Конфігурація](#-конфігурація)
-- [Деплоймент](#-деплоймент)
-- [Структура проекту](#-структура-проекту)
-- [Документація](#-документація)
-- [Ліцензія](#-ліцензія)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Roles and permissions](#roles-and-permissions)
+- [Moderation flow](#moderation-flow)
 
-## ✨ Основні можливості
+## Features
 
-### Для користувачів:
-- 📝 Створення топіків та публікація відповідей з Rich Text редактором (CKEditor 5)
-- 📁 Ієрархічна структура категорій (необмежена вкладеність)
-- 👤 Персональні профілі з аватарами та біографією
-- 🔍 Повнотекстовий пошук по топіках та постах
-- 📊 Статистика активності користувачів
+**For users**
+- Topics and replies with a rich text editor (CKEditor 5)
+- Nested category tree (unlimited depth)
+- User profiles with avatars and bio
+- Full-text search across topics and posts
+- User activity statistics
 
-### Для модераторів:
-- ✅ Система модерації контенту (схвалення/відхилення топіків)
-- 📌 Закріплення важливих топіків
-- 🔒 Закриття топіків
-- 🚫 Бан/розбан користувачів
-- 📜 Повна історія дій модерації
+**For moderators**
+- Pre-moderation of new topics (approve / reject with a comment)
+- Pinning and closing topics
+- Banning and unbanning users
+- Full moderation history
 
-### Адміністрування:
-- 👑 Рольова система контролю доступу (RBAC)
-- 🎭 6 попередньо визначених ролей: OWNER, ADMINISTRATOR, MODERATOR, VIP, MEMBER, BANNED
-- 🔐 8 типів прав доступу з гнучким налаштуванням
-- 📈 Детальна панель адміністратора Django
+**Administration**
+- Role-based access control (RBAC)
+- 6 predefined roles: OWNER, ADMINISTRATOR, MODERATOR, VIP, MEMBER, BANNED
+- 8 granular permissions
+- Django admin for everything else
 
-## 🛠 Технологічний стек
+## Tech stack
 
-### Backend
-- **Django 6.0** - Web framework
-- **PostgreSQL** - База даних
-- **Python 3.13+** - Мова програмування
+- **Backend:** Python 3.13+, Django 6.0, PostgreSQL
+- **Frontend:** Django templates, Bootstrap 5.3, Bootstrap Icons, CKEditor 5
+- **Tooling:** Gunicorn, Pillow, dj-database-url, environs, uv
 
-### Frontend
-- **Bootstrap 5.3** - CSS framework
-- **CKEditor 5** - Rich text editor
-- **Bootstrap Icons** - Іконки
+## Quick start
 
-### Інструменти
-- **Gunicorn** - WSGI сервер
-- **Pillow** - Обробка зображень
-- **dj-database-url** - Database URL parsing
-- **environs** - Управління змінними оточення
+Requirements: Python 3.13+, PostgreSQL 12+ (SQLite works for local development).
 
-## 🚀 Швидкий старт
-
-### Вимоги
-- Python 3.13 або новіший
-- PostgreSQL 12+ (або SQLite для розробки)
-- pip або uv package manager
-
-### Інсталяція
-
-1. **Клонуйте репозиторій:**
 ```bash
-git clone https://github.com/yourusername/DjangoForum.git
-cd DjangoForum
-```
+git clone https://github.com/zakharfsk/Django-Forum.git
+cd Django-Forum
 
-2. **Створіть віртуальне середовище:**
-```bash
 python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
 
-# Windows
-venv\Scripts\activate
+pip install -r requirements.txt  # or: uv pip install -r requirements.txt
 
-# Linux/Mac
-source venv/bin/activate
-```
+cp .env.example .env             # then fill in your values
 
-3. **Встановіть залежності:**
-```bash
-pip install -r requirements.txt
-
-# Або з uv (швидше)
-uv pip install -r requirements.txt
-```
-
-4. **Налаштуйте змінні оточення:**
-```bash
-# Створіть .env файл
-cp .env.example .env
-
-# Відредагуйте .env та встановіть свої значення
-```
-
-5. **Застосуйте міграції:**
-```bash
 python manage.py migrate
-```
-
-6. **Ініціалізуйте ролі:**
-```bash
-python manage.py init_roles
-```
-
-7. **Створіть суперюзера:**
-```bash
+python manage.py init_roles      # creates the default roles
 python manage.py createsuperuser
-```
-
-8. **Запустіть сервер розробки:**
-```bash
 python manage.py runserver
 ```
 
-9. **Відкрийте в браузері:**
-```
-http://127.0.0.1:8000
-```
+The site runs at http://127.0.0.1:8000 and the admin at http://127.0.0.1:8000/admin.
 
-Адмін-панель доступна за адресою: `http://127.0.0.1:8000/admin`
+## Configuration
 
-## ⚙️ Конфігурація
-
-### Змінні оточення (.env)
+Settings are read from `.env`:
 
 ```env
-# Django
 SECRET_KEY=your-secret-key-here
 DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 
-# Database
+# PostgreSQL (recommended)
 DATABASE_URL=postgresql://user:password@localhost:5432/djangoforum
-# Або для розробки:
+# or SQLite for local development
 # DATABASE_URL=sqlite:///db.sqlite3
 
-# Superuser (для автоматичного створення при деплойменті)
+# Used by deploy.sh to create the superuser automatically
 DJANGO_SUPERUSER_USERNAME=admin
 DJANGO_SUPERUSER_EMAIL=admin@example.com
-DJANGO_SUPERUSER_PASSWORD=securepassword123
+DJANGO_SUPERUSER_PASSWORD=change-me
 ```
 
-### База даних
+Static files are collected into `staticfiles/` (`python manage.py collectstatic --noinput`), uploads go to `media/`.
 
-**SQLite (для розробки):**
-```env
-DATABASE_URL=sqlite:///db.sqlite3
-```
+## Deployment
 
-**PostgreSQL (рекомендовано для продакшну):**
-```env
-DATABASE_URL=postgresql://username:password@localhost:5432/database_name
-```
+The project is set up for [Render](https://render.com):
 
-### Статичні та медіа файли
+1. Create a **PostgreSQL** database and a **Web Service** connected to this repository.
+2. Build command: `./deploy.sh`. Start command: `gunicorn config.wsgi:application`.
+3. Set the environment variables from the section above with `DEBUG=False`, your domain in `ALLOWED_HOSTS`, the database's internal URL in `DATABASE_URL` and `PYTHON_VERSION=3.13`.
 
-```bash
-# Збірка статичних файлів
-python manage.py collectstatic --noinput
-```
+`deploy.sh` installs dependencies, runs migrations, collects static files, creates the superuser and initializes roles. It can also be run on any server by hand.
 
-Статичні файли зберігаються в `staticfiles/`, медіа файли в `media/`.
+Before going live, run `python manage.py check --deploy` and enable the HTTPS settings (`SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`).
 
-## 🌐 Деплоймент
-
-### OnRender
-
-1. **Створіть новий Web Service на OnRender:**
-   - Підключіть GitHub репозиторій
-   - Environment: `Python 3`
-   - Build Command: `./deploy.sh`
-   - Start Command: `gunicorn config.wsgi:application`
-
-2. **Додайте Environment Variables:**
-   ```
-   SECRET_KEY=your-production-secret-key
-   DEBUG=False
-   ALLOWED_HOSTS=.onrender.com,yourdomain.com
-   DATABASE_URL=<postgres-connection-string>
-   DJANGO_SUPERUSER_USERNAME=admin
-   DJANGO_SUPERUSER_EMAIL=admin@example.com
-   DJANGO_SUPERUSER_PASSWORD=secure-password
-   PYTHON_VERSION=3.13
-   ```
-
-3. **Створіть PostgreSQL базу даних:**
-   - OnRender → New → PostgreSQL
-   - Скопіюйте Internal Database URL в DATABASE_URL
-
-4. **Deploy:**
-   - OnRender автоматично виконає деплоймент при push в GitHub
-
-### Docker
-
-```bash
-# Build
-docker build -t djangoforum .
-
-# Run
-docker run -p 8000:8000 --env-file .env djangoforum
-```
-
-Або з docker-compose:
-```bash
-docker-compose up -d
-```
-
-### Ручний деплоймент
-
-```bash
-# Виконайте скрипт деплойменту
-chmod +x deploy.sh
-./deploy.sh
-```
-
-Скрипт автоматично:
-- Встановить залежності
-- Зробить міграції
-- Збере статичні файли
-- Створить суперюзера
-- Ініціалізує ролі
-
-## 📁 Структура проекту
+## Project structure
 
 ```
-DjangoForum/
+Django-Forum/
 ├── apps/
-│   ├── forum/              # Функціонал форуму (категорії, топіки, пости)
-│   └── users/              # Користувачі, ролі, профілі
-│
-├── config/                 # Django конфігурація
-│   ├── settings.py         # Налаштування проекту
-│   ├── urls.py             # Головні URL маршрути
-│   ├── wsgi.py             # WSGI конфігурація
-│   └── asgi.py             # ASGI конфігурація
-│
-├── templates/              # HTML шаблони
-├── static/                 # Статичні файли (CSS, JS)
-├── staticfiles/            # Зібрані статичні файли
-├── media/                  # Завантажені файли
-│
-├── deploy.sh               # Скрипт деплойменту
-├── manage.py               # Django CLI
-├── requirements.txt        # Python залежності
-└── .env.example            # Приклад змінних оточення
+│   ├── forum/      # categories, topics, posts, moderation
+│   └── users/      # users, profiles, roles and permissions
+├── config/         # settings, URLs, WSGI/ASGI
+├── templates/      # HTML templates
+├── deploy.sh       # build/deploy script
+├── manage.py
+├── pyproject.toml
+└── requirements.txt
 ```
 
-## 📖 Документація
+A detailed technical overview (data models, relations, views, forms, settings) is in [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
 
-### Основні команди
+## Roles and permissions
 
-```bash
-# Створення міграцій
-python manage.py makemigrations
+| Role | Level | Description |
+|------|-------|-------------|
+| **OWNER** | 100 | Full control |
+| **ADMINISTRATOR** | 50 | Administrative access |
+| **MODERATOR** | 30 | Content moderation |
+| **VIP** | 20 | Regular user with a special status |
+| **MEMBER** | 10 | Regular user (default) |
+| **BANNED** | 0 | Blocked user |
 
-# Застосування міграцій
-python manage.py migrate
+Permissions: `can_edit_any_post`, `can_delete_any_post`, `can_close_topics`, `can_pin_topics`, `can_manage_users`, `can_manage_categories`, `can_ban_users`, `can_moderate_topics`.
 
-# Ініціалізація ролей
-python manage.py init_roles
+## Moderation flow
 
-# Створення суперюзера
-python manage.py createsuperuser
+1. A new topic is created with status `PENDING` and is visible only to its author and moderators.
+2. A moderator reviews the moderation queue and either **approves** it (visible to everyone) or **rejects** it with a comment (visible only to the author).
+3. Every moderation action is stored in the moderation history.
 
-# Запуск dev сервера
-python manage.py runserver
+## Contact
 
-# Збірка статичних файлів
-python manage.py collectstatic
-
-# Відкрити Django shell
-python manage.py shell
-
-# Перевірка проекту
-python manage.py check
-
-# Перевірка безпеки для продакшну
-python manage.py check --deploy
-```
-
-### Ролі та права доступу
-
-| Роль | Рівень | Опис |
-|------|--------|------|
-| **OWNER** | 100 | Повний контроль над системою |
-| **ADMINISTRATOR** | 50 | Адміністративний доступ |
-| **MODERATOR** | 30 | Модерація контенту |
-| **VIP** | 20 | Звичайний користувач з особливим статусом |
-| **MEMBER** | 10 | Звичайний користувач (за замовчуванням) |
-| **BANNED** | 0 | Заблокований користувач |
-
-### Права доступу (8 типів):
-- `can_edit_any_post` - Редагування будь-яких постів
-- `can_delete_any_post` - Видалення будь-яких постів
-- `can_close_topics` - Закриття топіків
-- `can_pin_topics` - Закріплення топіків
-- `can_manage_users` - Управління користувачами
-- `can_manage_categories` - Управління категоріями
-- `can_ban_users` - Бан/розбан користувачів
-- `can_moderate_topics` - Модерація топіків
-
-### Процес модерації
-
-1. Користувач створює топік → статус `PENDING`
-2. Топік видимий тільки автору та модераторам
-3. Модератор переглядає черзу модерації
-4. Модератор може:
-   - **Схвалити** (APPROVED) → топік стає видимим усім
-   - **Відхилити** (REJECTED) з коментарем → видимий тільки автору
-5. Всі дії зберігаються в історії модерації
-
-## 🔐 Безпека
-
-### Рекомендації для продакшну:
-
-```python
-# settings.py
-DEBUG = False
-SECRET_KEY = 'strong-random-secret-key'
-ALLOWED_HOSTS = ['.onrender.com', 'yourdomain.com']
-
-# HTTPS
-SECURE_SSL_REDIRECT = True
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-SECURE_BROWSER_XSS_FILTER = True
-SECURE_CONTENT_TYPE_NOSNIFF = True
-```
-
-### Перевірка безпеки:
-```bash
-python manage.py check --deploy
-```
-
-## 🤝 Контрибуція
-
-1. Fork проекту
-2. Створіть feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit зміни (`git commit -m 'Add some AmazingFeature'`)
-4. Push в branch (`git push origin feature/AmazingFeature`)
-5. Відкрийте Pull Request
-
-## 📝 Детальна технічна документація
-
-Повна технічна документація для розробників та AI доступна в файлі [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
-
-Цей файл містить:
-- Повний опис архітектури
-- Детальну інформацію про моделі даних
-- Схеми зв'язків між таблицями
-- Опис всіх views, forms, templates
-- Конфігурацію та налаштування
-- Інструкції з деплойменту
-- Рекомендації з оптимізації та безпеки
-
-## 📧 Контакти
-
-- **Email:** zakhar.fesik@gmail.com
-- **GitHub:** [@zakharfsk](https://github.com/zakharfsk)
-
-## 📄 Ліцензія
-
-Цей проект ліцензовано під MIT License - див. файл [LICENSE](LICENSE) для деталей.
-
----
+GitHub: [@zakharfsk](https://github.com/zakharfsk)
